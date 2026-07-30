@@ -1,6 +1,6 @@
 # Random Quote Generator
 
-A clean, minimal random quote generator built as Task 2 for the CodeAlpha App Development internship.
+A clean, minimal random quote generator built as Task  for the CodeAlpha App Development internship.
 
 ## Features
 - Displays a random quote (with author) on load
