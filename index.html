@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotable — Random Quote Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plum:#2B1B2E;
+    --plum-dark:#20141F;
+    --paper:#F7F1E6;
+    --gold:#C9A24B;
+    --ink:#241B1E;
+    --rose:#B98CA0;
+    --paper-shadow:rgba(0,0,0,0.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(201,162,75,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(185,140,160,0.06), transparent 45%),
+      var(--plum);
+    font-family:'Inter', sans-serif;
+    color:var(--paper);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--rose);
+    margin-bottom:10px;
+  }
+
+  h1{
+    font-family:'Playfair Display', serif;
+    font-weight:600;
+    font-size:34px;
+    margin:0 0 40px;
+    color:var(--paper);
+    letter-spacing:0.01em;
+  }
+
+  .stage{
+    position:relative;
+    width:min(92vw, 560px);
+    min-height:280px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .card{
+    width:100%;
+    background:var(--paper);
+    border-radius:4px;
+    padding:52px 44px 38px;
+    position:relative;
+    box-shadow:0 30px 60px -20px var(--paper-shadow);
+    opacity:1;
+    transform:translateY(0);
+    transition:opacity 0.32s ease, transform 0.32s ease;
+  }
+
+  .card.transitioning{
+    opacity:0;
+    transform:translateY(10px);
+  }
+
+  /* perforated edge illusion */
+  .card::before{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:14px;
+    background-image:radial-gradient(circle, var(--plum) 3.5px, transparent 3.6px);
+    background-size:20px 14px;
+    background-position:8px 7px;
+    background-repeat:repeat-x;
+  }
+
+  .catalog-no{
+    position:absolute;
+    top:18px;
+    left:24px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:rgba(36,27,30,0.35);
+  }
+
+  .quote-mark{
+    font-family:'Playfair Display', serif;
+    font-size:64px;
+    line-height:0.6;
+    color:var(--gold);
+    margin-bottom:6px;
+    height:40px;
+  }
+
+  blockquote{
+    margin:0 0 22px;
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:26px;
+    line-height:1.45;
+    color:var(--ink);
+  }
+
+  .author-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .author-row .rule{
+    width:28px;
+    height:1.5px;
+    background:var(--gold);
+  }
+  .author{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ink);
+    letter-spacing:0.01em;
+  }
+
+  .actions{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-top:44px;
+  }
+
+  button{
+    font-family:'Inter', sans-serif;
+    border:none;
+    cursor:pointer;
+    border-radius:999px;
+    transition:transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+  }
+  button:active{ transform:scale(0.96); }
+
+  .new-quote{
+    padding:14px 32px;
+    background:var(--gold);
+    color:var(--plum-dark);
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.02em;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .new-quote:hover{ background:#dab35d; }
+  .new-quote svg{ width:15px; height:15px; transition:transform 0.4s ease; }
+  .new-quote.spin svg{ transform:rotate(180deg); }
+
+  .copy-btn{
+    width:44px; height:44px;
+    background:rgba(247,241,230,0.08);
+    border:1px solid rgba(247,241,230,0.18);
+    color:var(--paper);
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .copy-btn:hover{ background:rgba(247,241,230,0.15); }
+
+  .toast{
+    position:fixed;
+    bottom:28px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--paper);
+    color:var(--ink);
+    font-size:13px;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    padding:10px 20px;
+    border-radius:999px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.25s ease, transform 0.25s ease;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  footer{
+    margin-top:48px;
+    font-size:11px;
+    color:rgba(247,241,230,0.3);
+    font-family:'Space Mono', monospace;
+    text-align:center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card, .new-quote svg, button{ transition:none; }
+  }
+
+  @media (max-width:480px){
+    blockquote{ font-size:21px; }
+    .card{ padding:44px 26px 32px; }
+    h1{ font-size:27px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="eyebrow">CodeAlpha · App Development</div>
+  <h1>Quotable</h1>
+
+  <div class="stage">
+    <div class="card" id="card">
+      <span class="catalog-no" id="catalogNo">No. 001</span>
+      <div class="quote-mark">&ldquo;</div>
+      <blockquote id="quoteText">Loading a quote…</blockquote>
+      <div class="author-row">
+        <span class="rule"></span>
+        <span class="author" id="quoteAuthor">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="new-quote" id="newQuoteBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+      New Quote
+    </button>
+    <button class="copy-btn" id="copyBtn" title="Copy quote">⧉</button>
+  </div>
+
+  <footer>Quotable — built for the CodeAlpha internship task</footer>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+(function(){
+  const quotes = [
+    { q: "The only way to do great work is to love what you do.", a: "Steve Jobs" },
+    { q: "Life is what happens when you're busy making other plans.", a: "John Lennon" },
+    { q: "In the middle of difficulty lies opportunity.", a: "Albert Einstein" },
+    { q: "It always seems impossible until it's done.", a: "Nelson Mandela" },
+    { q: "The future belongs to those who believe in the beauty of their dreams.", a: "Eleanor Roosevelt" },
+    { q: "Do not wait to strike till the iron is hot, but make it hot by striking.", a: "William Butler Yeats" },
+    { q: "Success is not final, failure is not fatal: it is the courage to continue that counts.", a: "Winston Churchill" },
+    { q: "You miss 100% of the shots you don't take.", a: "Wayne Gretzky" },
+    { q: "Whether you think you can or you think you can't, you're right.", a: "Henry Ford" },
+    { q: "The way to get started is to quit talking and begin doing.", a: "Walt Disney" },
+    { q: "Simplicity is the ultimate sophistication.", a: "Leonardo da Vinci" },
+    { q: "What we think, we become.", a: "Buddha" },
+    { q: "An unexamined life is not worth living.", a: "Socrates" },
+    { q: "The only limit to our realization of tomorrow is our doubts of today.", a: "Franklin D. Roosevelt" },
+    { q: "Great minds discuss ideas; average minds discuss events; small minds discuss people.", a: "Eleanor Roosevelt" }
+  ];
+
+  const card       = document.getElementById("card");
+  const quoteText  = document.getElementById("quoteText");
+  const quoteAuthor= document.getElementById("quoteAuthor");
+  const catalogNo  = document.getElementById("catalogNo");
+  const newQuoteBtn= document.getElementById("newQuoteBtn");
+  const copyBtn    = document.getElementById("copyBtn");
+  const toast      = document.getElementById("toast");
+
+  let lastIndex = -1;
+  let currentQuote = null;
+
+  function pickIndex(){
+    if(quotes.length === 1) return 0;
+    let i;
+    do { i = Math.floor(Math.random() * quotes.length); } while(i === lastIndex);
+    return i;
+  }
+
+  function renderQuote(i){
+    const item = quotes[i];
+    currentQuote = item;
+    quoteText.textContent = item.q;
+    quoteAuthor.textContent = item.a;
+    catalogNo.textContent = "No. " + String(i + 1).padStart(3, "0");
+  }
+
+  function showNewQuote(){
+    const i = pickIndex();
+    lastIndex = i;
+    card.classList.add("transitioning");
+    newQuoteBtn.classList.add("spin");
+    setTimeout(() => {
+      renderQuote(i);
+      card.classList.remove("transitioning");
+    }, 260);
+    setTimeout(() => newQuoteBtn.classList.remove("spin"), 420);
+  }
+
+  function copyQuote(){
+    if(!currentQuote) return;
+    const text = `"${currentQuote.q}" — ${currentQuote.a}`;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text){
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    showToast();
+  }
+
+  function showToast(){
+    toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  newQuoteBtn.addEventListener("click", showNewQuote);
+  copyBtn.addEventListener("click", copyQuote);
+
+  document.addEventListener("keydown", (e) => {
+    if(e.key === " "){ e.preventDefault(); showNewQuote(); }
+  });
+
+  // initial quote on load
+  const startIndex = Math.floor(Math.random() * quotes.length);
+  lastIndex = startIndex;
+  renderQuote(startIndex);
+})();
+</script>
+</body>
+</html>
