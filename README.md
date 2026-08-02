@@ -18,4 +18,4 @@ A clean, minimal random quote generator built as Task  for the CodeAlpha App Dev
 3. Click "New Quote" to see a different quote, or press the Space bar
 
 ## About
-Built for the CodeAlpha App Development internship (Task 2: Random Quote Generator).
+Built for the CodeAlpha App Development internship .
